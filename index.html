@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Gurina Team — проект, который включает в себя индивидуальную работу.">
+  <title>Gurina Team</title>
+  <link rel="stylesheet" href="styles.css?v=1">
+  <link rel="preload" as="image" href="assets/gurina-background.webp?v=18">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="shade"></div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="hero-shell">
+        <div class="brandline">GURINA <span>TEAM</span></div>
+        <div class="hero-copy">
+          <h1>
+            <span class="solid">GURINA</span>
+            <span class="outline">TEAM</span>
+          </h1>
+          <p class="hero-lead">Проект, который включает в себя индивидуальную работу.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="plans" id="plans" aria-labelledby="plans-title">
+      <div class="plans-head">
+        <h2 id="plans-title">Тарифы</h2>
+      </div>
+
+      <div class="offer-info" id="offer-info">
+        <p class="offer-label">Предварительная запись</p>
+        <p class="plan-offer-duration">Предложение действует всего месяц.</p>
+      </div>
+      <div class="accordion-plans" id="plan-selector" aria-label="Три тарифа сопровождения"></div>
+      <a class="enrollment" id="manager-link" aria-disabled="true">Записаться на сопровождение</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="socials" id="socials" hidden></div>
+    <div class="legal">
+      <a href="privacy.html">Конфиденциальность</a>
+      <a href="cookies.html">Cookie</a>
+      <a href="consent.html">ПДн</a>
+      <button type="button" id="cookie-settings">Настройки cookie</button>
+    </div>
+  </footer>
+
+  <aside id="cookie-banner" class="cookie" aria-label="Настройки cookie" hidden>
+    <p>Мы сохраняем только выбор cookie на вашем устройстве. <a href="cookies.html">Подробнее</a></p>
+    <div class="cookie-actions">
+      <button type="button" id="cookie-essential">Только необходимые</button>
+      <button type="button" id="cookie-all">Принять</button>
+    </div>
+  </aside>
+
+  <script src="app.js?v=1" defer></script>
+</body>
+</html>
