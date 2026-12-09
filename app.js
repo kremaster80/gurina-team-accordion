@@ -167,6 +167,24 @@ function disclosure(index) {
 const selector = document.querySelector('#plan-selector');
 for (const [index] of plans.entries()) selector.append(disclosure(index));
 
+// Animate newly encountered cards once, without hiding content or changing layout.
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const appear = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      appear.unobserve(entry.target);
+      if (entry.target.animate && !entry.target.open) {
+        entry.target.animate([
+          { transform:'translateY(5px)', opacity:.92 },
+          { transform:'translateY(0)', opacity:1 }
+        ], {duration:220,easing:'ease-out'});
+      }
+    }
+  }, {threshold:.08});
+  for (const card of selector.children) appear.observe(card);
+}
+
+
 const managerLink = document.querySelector('#manager-link');
 if (managerLink && config.managerUrl.startsWith('https://')) {
   managerLink.href = config.managerUrl;
@@ -202,4 +220,15 @@ document.querySelector('#cookie-settings').addEventListener('click', () => {
   cookie.hidden = false;
   document.querySelector('#cookie-essential').focus();
 });
+
+// Reserve the visible cookie banner's height so the last controls remain reachable.
+function syncCookieSpace() {
+  const space = cookie.hidden ? 0 : Math.ceil(cookie.getBoundingClientRect().height + 24);
+  document.documentElement.style.setProperty('--cookie-space', space + 'px');
+}
+if ('ResizeObserver' in window) new ResizeObserver(syncCookieSpace).observe(cookie);
+if ('MutationObserver' in window) new MutationObserver(syncCookieSpace).observe(cookie,{attributes:true,attributeFilter:['hidden']});
+window.addEventListener('resize',syncCookieSpace,{passive:true});
+syncCookieSpace();
+
 
