@@ -84,18 +84,18 @@ const orders = [[7,3,0,1,2,6,5,8,9,10],[10,6,2,0,1,5,4,7,8,9],[8,0,3,1,2,4,5,6,7
 const previewLines = [
   [
     "Контроль Виктории в чате",
-    "Техника каждой тренировки",
-    "Связь каждый день"
+    "Коррекция техники",
+    "Ежедневная обратная связь"
   ],
   [
-    "Отчёт Виктории от тренера",
-    "Техника: до 10 видео/нед.",
-    "Связь 2 раза в неделю"
+    "Отчёт тренера для Виктории",
+    "Коррекция: до 10 видео/нед.",
+    "Обратная связь 2 раза в неделю"
   ],
   [
     "Групповые онлайн-тренировки",
-    "Связь каждый день",
-    "Проверка дневника ежедневно"
+    "Ежедневная обратная связь",
+    "Ежедневная проверка дневника"
   ]
 ];
 const showEarly = config.earlyBooking;
@@ -151,6 +151,12 @@ function disclosure(index) {
     excluded.append(noList);
     panel.append(excluded);
   }
+  const collapse = el('button','collapse-bottom');
+  collapse.type = 'button';
+  const collapseArrow = el('span','disclosure-chevron');
+  collapseArrow.setAttribute('aria-hidden','true');
+  collapse.append(el('span','collapse-label','Свернуть условия'),collapseArrow);
+  panel.append(collapse);
   card.append(summary,panel);
   let animation = null, expanded = false;
   function paint(value) {
@@ -178,6 +184,11 @@ function disclosure(index) {
     };
   }
   summary.addEventListener('click',event=>{event.preventDefault();toggle(!expanded)});
+  collapse.addEventListener('click',() => {
+    toggle(false);
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:'start',behavior:'instant'});
+  });
   card.addEventListener('toggle',()=>{if(!animation)paint(card.open)});
   paint(false);
   return card;
