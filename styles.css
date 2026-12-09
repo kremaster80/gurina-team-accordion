@@ -92,7 +92,9 @@ main,footer{max-width:1180px;margin:0 auto}
 .plan-price{font-size:clamp(27px,7vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
 .plan-regular-amount{font-size:14px;line-height:1.3;font-weight:500;color:var(--muted);text-decoration-thickness:1.5px;text-decoration-skip-ink:none}
 .plan-preview{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
-.plan-preview .feature{font-size:14px;line-height:1.45;font-weight:450}
+.plan-preview .feature{font-size:14px;line-height:1.45;font-weight:500}
+/* Short preview labels wrap naturally at enlarged text sizes. */
+.tariff-disclosure[data-expanded=true] .disclosure-status{margin-top:14px}
 .feature{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.5;font-weight:500;color:var(--text)}
 .feature-text{min-width:0;overflow-wrap:break-word}
 .mark{flex:0 0 14px;font-size:14px;line-height:1.5;font-weight:650;color:var(--green)}
@@ -113,7 +115,6 @@ main,footer{max-width:1180px;margin:0 auto}
   .plan-title-row{grid-template-columns:minmax(0,1fr);gap:14px;min-height:114px}
   .plan-card-title{font-size:20px;min-height:2.5em}
   .plan-card-pricing{align-items:flex-start}
-  .plan-preview{min-height:200px}
   .plan-preview .feature{font-size:15px}
 }
 @media(max-width:360px){:root{--card-padding:14px;--page-gutter:14px}.plan-card-title{font-size:17px}.plan-price{font-size:26px}.plan-title-row{gap:8px}.plan-preview .feature{font-size:14px}}
