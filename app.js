@@ -78,9 +78,26 @@ const el = (tag, cls, text) => {
   return node;
 };
 
-// Three essential conditions stay visible; full remaining terms are disclosed on request.
+// Concise comparisons in collapsed cards; exact complete terms in expanded cards.
 // Removed redundant Full check and the Light 10–12 video check per latest client feedback.
 const orders = [[7,3,0,1,2,6,5,8,9,10],[10,6,2,0,1,5,4,7,8,9],[8,0,3,1,2,4,5,6,7]];
+const previewLines = [
+  [
+    "Контроль Виктории в чате",
+    "Техника каждой тренировки",
+    "Связь каждый день"
+  ],
+  [
+    "Отчёт Виктории от тренера",
+    "Техника: до 10 видео/нед.",
+    "Связь 2 раза в неделю"
+  ],
+  [
+    "Групповые онлайн-тренировки",
+    "Связь каждый день",
+    "Проверка дневника ежедневно"
+  ]
+];
 const showEarly = config.earlyBooking;
 document.querySelector('#offer-info').hidden = !showEarly;
 function feature(text, included = true) {
@@ -107,9 +124,9 @@ function disclosure(index) {
   const titleRow = el('span','plan-title-row');
   titleRow.append(heading,priceBlock(plan));
   const terms = [...(plan.highlight ? [plan.highlight] : []),...orders[index].map(i=>plan.items[i])];
-  // The key terms appear only once; the remaining exact text is in the panel.
+  // The preview summarizes differences, never replacing the original terms.
   const preview = el('span','plan-preview');
-  for(const text of terms.slice(0,3)) {
+  for(const text of previewLines[index]) {
     const item = el('span','feature');
     const mark = el('span','mark','✓');
     mark.setAttribute('aria-label','Входит');
@@ -124,7 +141,7 @@ function disclosure(index) {
   summary.append(titleRow,preview,status);
   const panel = el('div','disclosure-panel');
   const list = el('ul','plan-features');
-  for(const text of terms.slice(3)) list.append(feature(text));
+  for(const text of terms) list.append(feature(text));
   panel.append(list);
   if (plan.no?.length) {
     const excluded = el('div','excluded-section');
@@ -139,6 +156,7 @@ function disclosure(index) {
   function paint(value) {
     expanded = value;
     card.dataset.expanded = String(value);
+    preview.hidden = value;
     label.textContent = value ? 'Свернуть условия' : 'Подробнее о тарифе';
   }
   function toggle(value) {
