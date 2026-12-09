@@ -136,19 +136,21 @@ main,footer{max-width:1180px;margin:0 auto}
 }
 .hero-shell{width:min(100%,1040px)}
 .hero h1{
+  font-family:Arial, Helvetica, sans-serif;
+  font-synthesis:none;
   display:flex;
   flex-direction:column;
   gap:4px;
   line-height:.88;
-  letter-spacing:-.055em;
+  letter-spacing:-.045em;
 }
 .hero h1 .solid{
   font-size:clamp(62px,18vw,164px);
-  font-weight:800;
+  font-weight:700;
 }
 .hero h1 .outline{
   font-size:clamp(60px,17.5vw,158px);
-  font-weight:800;
+  font-weight:700;
   color:transparent;
   -webkit-text-stroke:1.4px rgba(255,255,255,.96);
   text-stroke:1.4px rgba(255,255,255,.96);
