@@ -78,9 +78,9 @@ const el = (tag, cls, text) => {
   return node;
 };
 
-// Keep current prices, exact approved feature order and exclusions.
-const orders = [[7,0,3,1,2,6,5,8,9,10],[10,3,6,0,2,1,5,4,7,8,9],[8,0,3,1,2,4,5,6,7]];
-const previews = ['ежедневная обратная связь','обратная связь 2 раза в неделю','групповые онлайн тренировки'];
+// Three essential conditions stay visible; full remaining terms are disclosed on request.
+// Removed redundant Full check and the Light 10–12 video check per latest client feedback.
+const orders = [[7,3,0,1,2,6,5,8,9,10],[10,6,2,0,1,5,4,7,8,9],[8,0,3,1,2,4,5,6,7]];
 const showEarly = config.earlyBooking;
 document.querySelector('#offer-info').hidden = !showEarly;
 function feature(text, included = true) {
@@ -89,14 +89,6 @@ function feature(text, included = true) {
   mark.setAttribute('aria-label', included ? 'Входит' : 'Не входит');
   line.append(mark, el('span', 'feature-text', text));
   return line;
-}
-function buildFeatures(index) {
-  const plan = plans[index];
-  const list = el('ul', 'plan-features');
-  if (plan.highlight) list.append(feature(plan.highlight));
-  for (const i of orders[index]) list.append(feature(plan.items[i]));
-  for (const text of plan.no || []) list.append(feature(text, false));
-  return list;
 }
 function priceBlock(plan) {
   const price = el('span', 'plan-card-pricing');
@@ -107,29 +99,73 @@ function priceBlock(plan) {
   } else price.append(el('strong', 'plan-price', plan.price));
   return price;
 }
-function disclosure(index, withPrice) {
+function disclosure(index) {
   const plan = plans[index];
-  const card = el('details', withPrice ? 'tariff-disclosure' : 'detail-disclosure');
-  const summary = el('summary', 'tariff-summary' + (withPrice ? ' has-price' : ''));
-  const copy = el('span', 'plan-card-copy');
-  copy.append(el('span', 'plan-card-title', plan.title));
-  if (withPrice) copy.append(el('span', 'plan-card-preview', previews[index]));
-  summary.append(copy);
-  if (withPrice) summary.append(priceBlock(plan));
-  const status = el('span', 'disclosure-status');
-  const label = el('span', 'disclosure-label', 'Условия сопровождения');
-  const arrow = el('span', 'disclosure-chevron');
-  arrow.setAttribute('aria-hidden', 'true');
-  status.append(label, arrow);
-  summary.append(status);
-  card.append(summary, buildFeatures(index));
-  card.addEventListener('toggle', () => {
-    label.textContent = card.open ? 'Свернуть условия' : 'Условия сопровождения';
-  });
+  const card = el('details', 'tariff-disclosure');
+  const summary = el('summary','tariff-summary');
+  const heading = el('span','plan-card-title',plan.title);
+  const titleRow = el('span','plan-title-row');
+  titleRow.append(heading,priceBlock(plan));
+  const terms = [...(plan.highlight ? [plan.highlight] : []),...orders[index].map(i=>plan.items[i])];
+  // The key terms appear only once; the remaining exact text is in the panel.
+  const preview = el('span','plan-preview');
+  for(const text of terms.slice(0,3)) {
+    const item = el('span','feature');
+    const mark = el('span','mark','✓');
+    mark.setAttribute('aria-label','Входит');
+    item.append(mark,el('span','feature-text',text));
+    preview.append(item);
+  }
+  const status = el('span','disclosure-status');
+  const label = el('span','disclosure-label','Подробнее о тарифе');
+  const arrow = el('span','disclosure-chevron');
+  arrow.setAttribute('aria-hidden','true');
+  status.append(label,arrow);
+  summary.append(titleRow,preview,status);
+  const panel = el('div','disclosure-panel');
+  const list = el('ul','plan-features');
+  for(const text of terms.slice(3)) list.append(feature(text));
+  panel.append(list);
+  if (plan.no?.length) {
+    const excluded = el('div','excluded-section');
+    excluded.append(el('h3','excluded-title','Не входит в тариф'));
+    const noList = el('ul','plan-features');
+    for(const text of plan.no) noList.append(feature(text,false));
+    excluded.append(noList);
+    panel.append(excluded);
+  }
+  card.append(summary,panel);
+  let animation = null, expanded = false;
+  function paint(value) {
+    expanded = value;
+    card.dataset.expanded = String(value);
+    label.textContent = value ? 'Свернуть условия' : 'Подробнее о тарифе';
+  }
+  function toggle(value) {
+    const from = panel.getBoundingClientRect().height;
+    if(animation) { animation.cancel(); animation = null; }
+    paint(value);
+    if(value) card.open = true;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) {
+      card.open = value; return;
+    }
+    const to = value ? panel.scrollHeight : 0;
+    const run = panel.animate([{height:from+'px',opacity:from>0?1:0},{height:to+'px',opacity:value?1:0}],{duration:240,easing:'cubic-bezier(.22,.7,.25,1)',fill:'both'});
+    animation = run;
+    run.onfinish = () => {
+      if(animation !== run) return;
+      animation = null;
+      card.open = value;
+      run.cancel();
+    };
+  }
+  summary.addEventListener('click',event=>{event.preventDefault();toggle(!expanded)});
+  card.addEventListener('toggle',()=>{if(!animation)paint(card.open)});
+  paint(false);
   return card;
 }
 const selector = document.querySelector('#plan-selector');
-for (const [index] of plans.entries()) selector.append(disclosure(index, true));
+for (const [index] of plans.entries()) selector.append(disclosure(index));
 
 const managerLink = document.querySelector('#manager-link');
 if (managerLink && config.managerUrl.startsWith('https://')) {
