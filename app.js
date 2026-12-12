@@ -58,7 +58,7 @@ const plans = [
     price:'12 000 ₽',
     early:'10 000 ₽',
     items:[
-      'групповые онлайн тренировки с тренером в живом формате (*при желании Вы можете приобрести за отдельную плату индивидуальные тренировки)',
+      'групповые онлайн тренировки с тренером в живом формате 2 раза в неделю (*при желании Вы можете приобрести за отдельную плату индивидуальные тренировки)',
       'расчет БЖУ и его корректировка под форму раз в 12-14 дней',
       'ежедневная проверка дневника питания',
       'ежедневная обратная связь',
@@ -81,6 +81,7 @@ const el = (tag, cls, text) => {
 // Concise comparisons in collapsed cards; exact complete terms in expanded cards.
 // Removed redundant Full check and the Light 10–12 video check per latest client feedback.
 const orders = [[7,3,0,1,2,6,5,8,9,10],[10,6,2,0,1,5,4,7,8,9],[8,0,3,1,2,4,5,6,7]];
+const sharedChat = "Общий чат единомышленников где будут проходить прямые эфиры от Виктории, челленджи и общение друг с другом, а личная информация будет только в чате с тренерами🫶🏻";
 const previewLines = [
   [
     "Контроль Виктории в чате",
@@ -93,7 +94,7 @@ const previewLines = [
     "Обратная связь 2 раза в неделю"
   ],
   [
-    "Групповые онлайн-тренировки",
+    "Онлайн-тренировки 2 раза в неделю",
     "Ежедневная обратная связь",
     "Ежедневная проверка дневника"
   ]
@@ -141,7 +142,10 @@ function disclosure(index) {
   summary.append(titleRow,preview,status);
   const panel = el('div','disclosure-panel');
   const list = el('ul','plan-features');
-  for(const text of terms) list.append(feature(text));
+  for(const text of terms) {
+    list.append(feature(text));
+    if(text === 'ежемесячные челенджи с призами за лучший результат') list.append(feature(sharedChat));
+  }
   panel.append(list);
   if (plan.no?.length) {
     const excluded = el('div','excluded-section');
