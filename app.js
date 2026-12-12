@@ -128,9 +128,9 @@ function createSeatRing(plan) {
   const label = el('span','seat-unit','уточнить');
   center.append(ratio,label);
   ring.append(center);
-  const caption = el('span','seat-caption-label','Мест со скидкой');
+  const caption = el('span','seat-caption-label','Осталось по спеццене');
   widget.append(ring,caption);
-  seatViews.set(plan.id,{widget,ring,number,denominator,label,bulbs,introPlayed:false});
+  seatViews.set(plan.id,{widget,ring,number,denominator,label,caption,bulbs,introPlayed:false});
   return widget;
 }
 function feature(text, included = true) {
@@ -306,7 +306,8 @@ function renderSeats(data) {
     view.widget.dataset.state = !valid ? 'unknown' : remaining === 0 ? 'closed' : 'available';
     view.number.textContent = valid ? String(remaining) : '—';
     view.denominator.hidden = !valid;
-    view.label.textContent = valid ? 'осталось' : 'уточнить';
+    view.label.textContent = valid ? seatWord(remaining) : 'уточнить';
+    view.caption.textContent = !valid ? 'Места по спеццене' : remaining === 0 ? 'Спеццена недоступна' : 'Осталось по спеццене';
     view.widget.setAttribute('aria-label',valid
       ? 'Осталось '+remaining+' '+seatWord(remaining)+' со скидкой из '+total+'. Занято '+(total-remaining)+'.'
       : 'Количество мест со скидкой уточняйте у менеджера');
