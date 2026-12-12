@@ -253,3 +253,21 @@ footer{padding:22px var(--page-gutter) calc(24px + env(safe-area-inset-bottom));
 @media(min-width:1000px){.seat-widget{flex-basis:88px;width:88px}.plan-preview-body{gap:9px}.plan-preview-body .feature{font-size:13px}}
 @media(max-width:360px){.seat-widget{flex-basis:76px;width:76px}.plan-preview-body{gap:8px}.plan-preview-body .feature{font-size:12px}.seat-count{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.plan-preview-wrap,.seat-bulb{transition:none}}
+
+/* Compact social links: monochrome glass, consistent with the hero. */
+.hero-socials{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;max-width:480px}
+.hero-social{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:10px 15px;flex:1 1 0;min-width:0;
+  border:1px solid rgba(255,255,255,.22);border-radius:999px;
+  background:linear-gradient(115deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:var(--text);font-size:13px;font-weight:650;line-height:1.25;
+  white-space:nowrap;transition:background .18s,border-color .18s,transform .18s;
+}
+.hero-social svg{width:17px;height:17px;flex:none}
+.hero-social:active{transform:scale(.97);background:rgba(255,255,255,.14)}
+@media(hover:hover){.hero-social:hover{border-color:rgba(255,255,255,.46);background:rgba(255,255,255,.12)}}
+@media(max-width:360px){.hero-social{padding:10px 9px;gap:6px;font-size:12px}.hero-social svg{width:15px;height:15px}}
+@media(max-width:300px){.hero-social{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.hero-social{transition:none}.hero-social:active{transform:none}}
