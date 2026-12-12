@@ -1,3 +1,5 @@
 {
-  "remaining": 15
+  "full": 15,
+  "light": 15,
+  "home": 10
 }
