@@ -115,18 +115,22 @@ function createSeatRing(plan) {
     const angle = -Math.PI/2 + i*2*Math.PI/total;
     bulb.style.setProperty('--x',(50+40*Math.cos(angle)).toFixed(3)+'%');
     bulb.style.setProperty('--y',(50+40*Math.sin(angle)).toFixed(3)+'%');
-    bulb.style.setProperty('--delay',(i*22)+'ms');
+    bulb.style.setProperty('--delay',(i*42)+'ms');
     ring.append(bulb);
     bulbs.push(bulb);
   }
   const center = el('span','seat-center');
   const number = el('span','seat-count','—');
-  const label = el('span','seat-unit','мест');
-  center.append(number,label);
+  const ratio = el('span','seat-ratio');
+  const denominator = el('span','seat-total','/'+total);
+  denominator.hidden = true;
+  ratio.append(number,denominator);
+  const label = el('span','seat-unit','уточнить');
+  center.append(ratio,label);
   ring.append(center);
-  const initial = el('span','seat-initial','Изначально '+total+' мест');
-  widget.append(ring,initial);
-  seatViews.set(plan.id,{widget,number,label,bulbs});
+  const caption = el('span','seat-caption-label','Мест со скидкой');
+  widget.append(ring,caption);
+  seatViews.set(plan.id,{widget,ring,number,denominator,label,bulbs,introPlayed:false});
   return widget;
 }
 function feature(text, included = true) {
@@ -250,6 +254,38 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 }
 
 
+// Light only genuinely occupied places. Each ring plays once on entering the viewport.
+function lightBulb(bulb,delay) {
+  if(!bulb.animate) return;
+  if(bulb.seatAnimation) bulb.seatAnimation.cancel();
+  const run = bulb.animate([
+    {filter:'brightness(.22)'},
+    {filter:'brightness(1.22)',offset:.72},
+    {filter:'brightness(1)'}
+  ],{duration:200,delay,easing:'ease-out',fill:'backwards'});
+  bulb.seatAnimation = run;
+  run.onfinish = () => {if(bulb.seatAnimation === run) bulb.seatAnimation = null;};
+}
+function playSeatIntro(view) {
+  if(view.introPlayed) return;
+  view.introPlayed = true;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  view.bulbs.forEach((bulb,i) => {
+    if(bulb.dataset.occupied === 'true') lightBulb(bulb,i*42);
+  });
+}
+const seatIntroObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver(entries => {
+    for(const entry of entries) {
+      if(!entry.isIntersecting || entry.intersectionRatio < .6) continue;
+      const view = [...seatViews.values()].find(v=>v.ring === entry.target);
+      if(!view || view.widget.hidden || view.widget.dataset.state === 'unknown') continue;
+      playSeatIntro(view);
+      seatIntroObserver.unobserve(entry.target);
+    }
+  },{threshold:.6})
+  : null;
+
 // Public display only; no automatic sales tracking. Edit seats.json by hand.
 function renderSeats(data) {
   const next = {};
@@ -269,19 +305,29 @@ function renderSeats(data) {
     view.widget.hidden = !config.earlyBooking;
     view.widget.dataset.state = !valid ? 'unknown' : remaining === 0 ? 'closed' : 'available';
     view.number.textContent = valid ? String(remaining) : '—';
-    view.label.textContent = !valid ? 'уточнить' : remaining === 0 ? 'мест нет' : seatWord(remaining);
+    view.denominator.hidden = !valid;
+    view.label.textContent = valid ? 'осталось' : 'уточнить';
     view.widget.setAttribute('aria-label',valid
-      ? 'По специальной цене свободно '+remaining+' '+seatWord(remaining)+' из '+total
-      : 'Количество свободных мест уточняйте у менеджера');
+      ? 'Осталось '+remaining+' '+seatWord(remaining)+' со скидкой из '+total+'. Занято '+(total-remaining)+'.'
+      : 'Количество мест со скидкой уточняйте у менеджера');
     view.bulbs.forEach((bulb,i) => {
-      const wasFree = validSeatCount(plan,previous[plan.id]) && i < previous[plan.id];
-      const isFree = valid && i < remaining;
-      bulb.dataset.free = String(isFree);
-      if(validSeatCount(plan,previous[plan.id]) && wasFree !== isFree &&
+      const wasOccupied = validSeatCount(plan,previous[plan.id]) && i < total-previous[plan.id];
+      const occupied = valid && i < total-remaining;
+      const changed = wasOccupied !== occupied;
+      if(changed && bulb.seatAnimation) { bulb.seatAnimation.cancel(); bulb.seatAnimation = null; }
+      bulb.dataset.occupied = String(occupied);
+      if(view.introPlayed && changed && occupied && config.earlyBooking &&
+        card.dataset.expanded !== 'true' && !document.hidden &&
         bulb.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        bulb.animate([{filter:'brightness(1.7)'},{filter:'brightness(1)'}],{duration:280,easing:'ease-out'});
+        lightBulb(bulb,0);
       }
     });
+    if(valid && config.earlyBooking && !view.introPlayed) {
+      if(seatIntroObserver) seatIntroObserver.observe(view.ring);
+      else if(!matchMedia('(prefers-reduced-motion: reduce)').matches) playSeatIntro(view);
+    } else if(!valid || !config.earlyBooking) {
+      if(seatIntroObserver) seatIntroObserver.unobserve(view.ring);
+    }
     card.querySelector('.plan-card-pricing').replaceWith(priceBlock(plan));
   });
 }
