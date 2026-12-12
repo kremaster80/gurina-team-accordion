@@ -99,8 +99,9 @@ const previewLines = [
     "Ежедневная проверка дневника"
   ]
 ];
-const showEarly = config.earlyBooking;
-document.querySelector('#offer-info').hidden = !showEarly;
+// Only advertise a discount after the current seat count is verified.
+let showEarly = false;
+document.querySelector('#offer-info').hidden = true;
 function feature(text, included = true) {
   const line = el('li', 'feature' + (included ? '' : ' excluded'));
   const mark = el('span', 'mark', included ? '✓' : '✕');
@@ -217,6 +218,75 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   for (const card of selector.children) appear.observe(card);
 }
 
+
+// Shared preliminary-booking quota. Edit seats.json after each confirmed booking.
+const totalSeats = 15;
+const seatCounter = document.querySelector('#seat-counter');
+const seatValue = document.querySelector('#seat-value');
+const seatLabel = document.querySelector('#seat-label');
+const seatMeta = document.querySelector('#seat-meta');
+const seatMeter = document.querySelector('#seat-meter');
+const seatOccupied = document.querySelector('#seat-occupied');
+const seatFree = document.querySelector('#seat-free');
+const seatProgress = document.querySelector('#seat-progress');
+function seatWord(n) {
+  return n === 1 ? 'место' : n >= 2 && n <= 4 ? 'места' : 'мест';
+}
+function setEarlyPrices(active) {
+  if(showEarly !== active) {
+    showEarly = active;
+    [...selector.children].forEach((card,index) => {
+      card.querySelector('.plan-card-pricing').replaceWith(priceBlock(plans[index]));
+    });
+  }
+  document.querySelector('#offer-info').hidden = !active;
+}
+function renderSeats(remaining) {
+  if(!config.earlyBooking) {
+    setEarlyPrices(false);
+    seatCounter.hidden = true;
+    return;
+  }
+  const valid = Number.isInteger(remaining) && remaining >= 0 && remaining <= totalSeats;
+  const active = valid && remaining > 0;
+  setEarlyPrices(active);
+  seatCounter.hidden = false;
+  seatCounter.removeAttribute('aria-busy');
+  seatCounter.dataset.state = !valid ? 'unavailable' : active ? 'available' : 'closed';
+  seatValue.hidden = !valid;
+  seatProgress.hidden = !valid;
+  if(!valid) {
+    seatLabel.textContent = 'Данные о свободных местах временно недоступны';
+    seatMeta.textContent = 'Уточните условия предварительной записи у менеджера.';
+    return;
+  }
+  const occupied = totalSeats - remaining;
+  seatValue.textContent = String(remaining);
+  seatLabel.textContent = active ? seatWord(remaining) + ' по специальной цене' : 'Предварительная запись завершена';
+  seatMeta.textContent = active ? 'из ' + totalSeats + ' доступных' : 'Все места по специальной цене заняты';
+  seatMeter.max = totalSeats;
+  seatMeter.value = occupied;
+  seatMeter.setAttribute('aria-valuetext', occupied + ' из ' + totalSeats + ' мест занято');
+  seatOccupied.textContent = occupied + ' из ' + totalSeats + ' занято';
+  seatFree.textContent = remaining + ' свободно';
+}
+let seatRequest = 0;
+async function refreshSeats() {
+  if(!config.earlyBooking) { renderSeats(null); return; }
+  const current = ++seatRequest;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch('seats.json', {cache:'no-store',signal:controller.signal});
+    if(!response.ok) throw new Error('Seat count unavailable');
+    const data = await response.json();
+    if(current === seatRequest) renderSeats(data?.remaining);
+  } catch {
+    if(current === seatRequest) renderSeats(null);
+  } finally { clearTimeout(timeout); }
+}
+refreshSeats();
+window.addEventListener('pageshow', event => { if(event.persisted) refreshSeats(); });
 
 const managerLink = document.querySelector('#manager-link');
 if (managerLink && config.managerUrl.startsWith('https://')) {
