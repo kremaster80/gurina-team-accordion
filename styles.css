@@ -90,7 +90,7 @@ main,footer{max-width:1180px;margin:0 auto}
 .plan-card-title{font-size:19px;font-weight:750;line-height:1.25;letter-spacing:-.035em;overflow-wrap:break-word}
 .plan-card-pricing{display:flex;flex-direction:column;align-items:flex-end;gap:5px;white-space:nowrap}
 .plan-price{font-size:clamp(27px,7vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
-.plan-regular-amount{font-size:14px;line-height:1.3;font-weight:500;color:var(--muted);text-decoration-thickness:1.5px;text-decoration-skip-ink:none}
+.plan-regular-amount{font-size:14px;line-height:1.3;font-weight:500;color:var(--muted);text-decoration-thickness:1.5px;text-decoration-skip-ink:none;text-decoration-color:#c65a5a}
 .plan-preview{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 .plan-preview .feature{font-size:14px;line-height:1.45;font-weight:500}
 /* Short preview labels wrap naturally at enlarged text sizes. */
