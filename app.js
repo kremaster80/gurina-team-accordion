@@ -122,15 +122,15 @@ function createSeatRing(plan) {
   const center = el('span','seat-center');
   const number = el('span','seat-count','—');
   const ratio = el('span','seat-ratio');
-  const denominator = el('span','seat-total','/'+total);
-  denominator.hidden = true;
-  ratio.append(number,denominator);
-  const label = el('span','seat-unit','уточнить');
-  center.append(ratio,label);
+  const connector = el('span','seat-connector','из');
+  const denominator = el('span','seat-total',String(total));
+  connector.hidden = denominator.hidden = true;
+  ratio.append(number,connector,denominator);
+  center.append(ratio);
   ring.append(center);
-  const caption = el('span','seat-caption-label','Осталось по спеццене');
+  const caption = el('span','seat-caption-label','Осталось свободных мест');
   widget.append(ring,caption);
-  seatViews.set(plan.id,{widget,ring,number,denominator,label,caption,bulbs,introPlayed:false});
+  seatViews.set(plan.id,{widget,ring,number,connector,denominator,caption,bulbs,introPlayed:false});
   return widget;
 }
 function feature(text, included = true) {
@@ -305,9 +305,8 @@ function renderSeats(data) {
     view.widget.hidden = !config.earlyBooking;
     view.widget.dataset.state = !valid ? 'unknown' : remaining === 0 ? 'closed' : 'available';
     view.number.textContent = valid ? String(remaining) : '—';
-    view.denominator.hidden = !valid;
-    view.label.textContent = valid ? seatWord(remaining) : 'уточнить';
-    view.caption.textContent = !valid ? 'Места по спеццене' : remaining === 0 ? 'Спеццена недоступна' : 'Осталось по спеццене';
+    view.connector.hidden = view.denominator.hidden = !valid;
+    view.caption.textContent = valid ? 'Осталось свободных мест' : 'Уточните наличие мест';
     view.widget.setAttribute('aria-label',valid
       ? 'Осталось '+remaining+' '+seatWord(remaining)+' со скидкой из '+total+'. Занято '+(total-remaining)+'.'
       : 'Количество мест со скидкой уточняйте у менеджера');
