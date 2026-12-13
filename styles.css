@@ -285,15 +285,16 @@ footer{padding:22px var(--page-gutter) calc(24px + env(safe-area-inset-bottom));
 .offer-limit{margin-top:5px;font-size:13px;font-weight:650;line-height:1.45;color:var(--text)}
 .seat-caption-label{max-width:100%;text-align:center;line-height:1.25;font-size:10px;font-weight:700;text-wrap:balance}
 
-/* Compact dial with restored large numerator and smaller muted denominator. */
-.seat-widget{flex:0 0 94px;width:94px;gap:4px;padding:7px 0 5px}
-.seat-ring{width:80px;flex:none}
-.seat-center{inset:17%;gap:0}
-.seat-ratio{align-items:baseline;gap:1px;letter-spacing:0;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
-.seat-count{font-size:clamp(19px,5.7vw,25px);font-weight:800;line-height:1;letter-spacing:-.05em;color:#f4f4f1}
-.seat-total{font-size:clamp(10px,2.7vw,12px);font-weight:600;line-height:1;letter-spacing:-.05em;color:#b5b5b5}
+/* Compact, consistently aligned quota dials. */
+.seat-widget{flex:0 0 94px;width:94px;gap:5px;padding:4px 0;text-align:center;align-self:center}
+.seat-ring{width:66px;flex:none}
+.seat-center{inset:15%;gap:0}
+.seat-ratio{align-items:baseline;gap:1.5px;letter-spacing:0;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.seat-count,.seat-total{font-size:12px;font-weight:750;line-height:1;letter-spacing:-.03em;color:#f4f4f1}
+.seat-connector{font-size:8px;font-weight:500;line-height:1;color:#d0d0d0}
 .seat-widget[data-state=closed] .seat-count{color:#f4f4f1}
-.seat-caption-label{font-size:10px;font-weight:600;line-height:1.25;color:#e0e0e0;max-width:94px;text-wrap:balance}
-.plan-preview-body{gap:10px}
-@media(min-width:1000px){.seat-widget{flex-basis:88px;width:88px}.seat-ring{width:76px}.seat-count{font-size:21px}.seat-total{font-size:10px}}
-@media(max-width:360px){.seat-widget{flex-basis:86px;width:86px}.seat-ring{width:72px}.seat-count{font-size:18px}.seat-total{font-size:10px}.seat-ratio{gap:1px}.plan-preview-body{gap:8px}}
+.seat-caption-label{font-size:10px;font-weight:600;line-height:1.25;color:#e0e0e0;width:94px;max-width:100%;min-height:2.5em;text-align:center;text-wrap:balance}
+.plan-preview-body{gap:12px;align-items:center}
+.plan-preview-body .plan-preview{padding:10px 0;gap:7px;justify-content:center}
+@media(min-width:1000px){.seat-widget{flex-basis:94px;width:94px}.seat-ring{width:66px}.plan-preview-body{gap:10px}}
+@media(max-width:360px){.seat-widget{flex-basis:86px;width:86px}.seat-ring{width:64px}.seat-count,.seat-total{font-size:11.5px}.seat-ratio{gap:1px}.plan-preview-body{gap:8px}}
