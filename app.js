@@ -258,8 +258,8 @@ function lightBulb(bulb,delay) {
   if(!bulb.animate) return;
   if(bulb.seatAnimation) bulb.seatAnimation.cancel();
   const run = bulb.animate([
-    {filter:'brightness(.22)'},
-    {filter:'brightness(1.22)',offset:.72},
+    {filter:'brightness(.9)'},
+    {filter:'brightness(1.08)',offset:.72},
     {filter:'brightness(1)'}
   ],{duration:200,delay,easing:'ease-out',fill:'backwards'});
   bulb.seatAnimation = run;
@@ -268,9 +268,10 @@ function lightBulb(bulb,delay) {
 function playSeatIntro(view) {
   if(view.introPlayed) return;
   view.introPlayed = true;
+  view.widget.dataset.intro = 'true';
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   view.bulbs.forEach((bulb,i) => {
-    if(bulb.dataset.occupied === 'true') lightBulb(bulb,i*42);
+    if(bulb.dataset.occupied === 'false' && view.widget.dataset.state === 'available') lightBulb(bulb,i*42);
   });
 }
 const seatIntroObserver = 'IntersectionObserver' in window
@@ -315,7 +316,7 @@ function renderSeats(data) {
       const changed = wasOccupied !== occupied;
       if(changed && bulb.seatAnimation) { bulb.seatAnimation.cancel(); bulb.seatAnimation = null; }
       bulb.dataset.occupied = String(occupied);
-      if(view.introPlayed && changed && occupied && config.earlyBooking &&
+      if(view.introPlayed && changed && valid && !occupied && config.earlyBooking &&
         card.dataset.expanded !== 'true' && !document.hidden &&
         bulb.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         lightBulb(bulb,0);
