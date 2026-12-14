@@ -322,3 +322,7 @@ footer{padding:22px var(--page-gutter) calc(24px + env(safe-area-inset-bottom));
 .offer-package{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;padding:10px 12px;border:1px solid rgba(255,255,255,.13);border-radius:11px;background:rgba(255,255,255,.045);font-size:13px;line-height:1.45;font-weight:500;color:var(--text)}
 .offer-package strong{font-weight:750;color:#f4f4f1}
 .offer-gift{flex:none;font-size:16px;line-height:1.2}
+
+/* Clarify that the advertised monthly rate is retained for the purchased term. */
+.offer-package-copy{display:block;min-width:0}
+.offer-package-detail{display:block;margin-top:4px;color:var(--muted);font-weight:500;line-height:1.45}
