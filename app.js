@@ -2,7 +2,7 @@
 
 const config = {
   socials: [],
-  managerUrl: '',
+  managerUrl: 'https://t.me/OZGurina',
   earlyBooking: true // Set false when preliminary booking ends; regular prices remain.
 };
 
