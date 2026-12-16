@@ -25,7 +25,7 @@ const plans = [
       "Ежемесячные челленджи с призами за лучший результат",
       "Полезные файлы, облегчающие внедрение рекомендаций в Вашу жизнь"
     ],
-    highlight:"Всё сопровождение происходит под наблюдением Виктории в одном чате с тренером"
+    highlight:"Всё сопровождение происходит под наблюдением Виктории в одном чате с закрепленным тренером"
   },
   {
     id:'light',
@@ -180,7 +180,7 @@ function disclosure(index) {
   const list = el('ul','plan-features');
   for(const text of terms) {
     list.append(feature(text));
-    if(text === 'Ежемесячные челленджи с призами за лучший результат') list.append(feature(sharedChat));
+    if(text === 'Ежемесячные челленджи с призами за лучший результат') list.append(feature(plan.id === 'full' ? sharedChat.replace('в чате с тренерами','в чате с закрепленным тренером и Викторией') : sharedChat));
   }
   panel.append(list);
   if (plan.no?.length) {
