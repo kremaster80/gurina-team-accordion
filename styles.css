@@ -120,7 +120,13 @@ main,footer{max-width:1180px;margin:0 auto}
 @media(max-width:360px){:root{--card-padding:14px;--page-gutter:14px}.plan-card-title{font-size:17px}.plan-price{font-size:26px}.plan-title-row{gap:8px}.plan-preview .feature{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.disclosure-chevron{transition:none}}
 footer{padding:22px var(--page-gutter) calc(24px + env(safe-area-inset-bottom));max-width:780px}
-.legal{border-top:1px solid var(--line);padding-top:18px}
+.business-details{border-top:1px solid var(--line);padding:16px 0 14px;font-style:normal;font-size:13px;line-height:1.55;color:var(--muted-2);overflow-wrap:anywhere}
+.business-details p+p{margin-top:4px}
+.business-name{color:var(--text);font-weight:600}
+.business-registration{display:flex;flex-wrap:wrap;gap:2px 16px}
+.business-details a{text-decoration:underline;text-underline-offset:3px}
+.business-details a:hover,.business-details a:focus-visible{color:var(--text)}
+.legal{border-top:1px solid var(--line);padding-top:14px}
 .socials,
 .legal{
   display:flex;
